@@ -14,7 +14,9 @@ const ClientActions: React.FC<ClientActionsProps> = ({ clientId, clientName }) =
   const [isOpen, setIsOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -44,15 +46,28 @@ const ClientActions: React.FC<ClientActionsProps> = ({ clientId, clientName }) =
   return (
     <div className="relative inline-block" ref={dropdownRef}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        ref={buttonRef}
+        onClick={() => {
+          if (!isOpen && buttonRef.current) {
+            const rect = buttonRef.current.getBoundingClientRect();
+            setMenuPos({
+              top: rect.bottom + 4,
+              right: window.innerWidth - rect.right,
+            });
+          }
+          setIsOpen(!isOpen);
+        }}
         className="p-2 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
         aria-label="Ações do cliente"
       >
         <MoreVertical size={16} />
       </button>
 
-      {isOpen && (
-        <div className="absolute right-0 mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden text-left">
+      {isOpen && menuPos && (
+        <div
+          style={{ top: menuPos.top, right: menuPos.right }}
+          className="fixed w-48 bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden text-left"
+        >
           {!showConfirm ? (
             <div className="py-1">
               <Link
