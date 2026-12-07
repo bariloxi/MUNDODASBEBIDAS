@@ -4,7 +4,11 @@ import { ArrowLeft, Save } from 'lucide-react';
 import { getClient, updateClient } from '@/lib/actions';
 import { redirect } from 'next/navigation';
 
-export default async function EditClientPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditClientPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
   const clientId = parseInt(id);
   const client = await getClient(clientId);
@@ -16,58 +20,61 @@ export default async function EditClientPage({ params }: { params: Promise<{ id:
   const updateClientWithId = updateClient.bind(null, clientId);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <header className="flex items-center gap-4">
-        <Link href="/clients" className="p-2.5 bg-bg-surface border border-border hover:border-primary/50 rounded-full text-text-secondary hover:text-primary transition-all shadow-sm">
-          <ArrowLeft size={20} />
+    <div className="max-w-2xl space-y-6">
+      <header className="flex items-center gap-3">
+        <Link
+          href="/clients"
+          className="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors"
+        >
+          <ArrowLeft size={18} />
         </Link>
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white uppercase">Editar Cliente</h1>
-          <p className="text-text-secondary font-medium">Atualize os dados de contato e endereço.</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Editar Cliente</h1>
+          <p className="text-sm text-slate-500">Atualize os dados do cliente.</p>
         </div>
       </header>
 
-      <div className="premium-card !p-8 shadow-2xl bg-bg-surface/50 backdrop-blur-sm">
-        <form action={updateClientWithId} className="space-y-6">
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider ml-1">Nome Completo</label>
-            <input 
-              required 
+      <div className="clean-card">
+        <form action={updateClientWithId} className="space-y-4">
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-slate-700 block">Nome completo *</label>
+            <input
+              required
               name="name"
-              type="text" 
+              type="text"
               defaultValue={client.name}
-              className="w-full px-4 py-3 rounded-lg bg-bg-secondary border border-transparent focus:border-primary/50 outline-none transition-all text-sm text-white shadow-inner"
+              className="input-clean"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider ml-1">Telefone (WhatsApp)</label>
-            <input 
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-slate-700 block">Telefone / WhatsApp</label>
+            <input
               name="phone"
-              type="text" 
+              type="text"
               defaultValue={client.phone || ''}
               placeholder="(00) 00000-0000"
-              className="w-full px-4 py-3 rounded-lg bg-bg-secondary border border-transparent focus:border-primary/50 outline-none transition-all text-sm text-white shadow-inner"
+              className="input-clean"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider ml-1">Endereço de Entrega</label>
-            <textarea 
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-slate-700 block">Endereço</label>
+            <textarea
               name="address"
               rows={3}
               defaultValue={client.address || ''}
-              className="w-full px-4 py-3 rounded-lg bg-bg-secondary border border-transparent focus:border-primary/50 outline-none transition-all text-sm text-white resize-none shadow-inner"
-            ></textarea>
+              className="input-clean resize-none"
+            />
           </div>
 
-          <div className="pt-6 border-t border-border flex justify-end gap-4">
-            <Link href="/clients" className="px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest text-text-secondary hover:text-white transition-colors">
+          <div className="pt-4 border-t border-slate-100 flex justify-end gap-3">
+            <Link href="/clients" className="btn-secondary">
               Cancelar
             </Link>
-            <button type="submit" className="btn-primary shadow-lg px-8">
-              <Save size={18} />
-              Salvar Alterações
+            <button type="submit" className="btn-primary">
+              <Save size={16} />
+              <span>Salvar Alterações</span>
             </button>
           </div>
         </form>

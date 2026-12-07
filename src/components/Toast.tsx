@@ -23,52 +23,56 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const hideToast = useCallback((id: string) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
+    setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const showToast = useCallback((message: string, type: ToastType = 'info') => {
-    const id = Math.random().toString(36).substring(2, 9);
-    setToasts(prev => [...prev, { id, message, type }]);
+  const showToast = useCallback(
+    (message: string, type: ToastType = 'info') => {
+      const id = Math.random().toString(36).substring(2, 9);
+      setToasts((prev) => [...prev, { id, message, type }]);
 
-    if (type !== 'loading') {
-      setTimeout(() => hideToast(id), 5000);
-    }
-  }, [hideToast]);
+      if (type !== 'loading') {
+        setTimeout(() => hideToast(id), 4000);
+      }
+    },
+    [hideToast]
+  );
 
   return (
     <ToastContext.Provider value={{ showToast, hideToast }}>
       {children}
-      <div className="fixed bottom-6 right-6 z-[999] flex flex-col gap-3 pointer-events-none">
-        {toasts.map(toast => (
+      <div className="fixed bottom-5 right-5 z-[999] flex flex-col gap-2 pointer-events-none">
+        {toasts.map((toast) => (
           <div
             key={toast.id}
             className={cn(
-              "pointer-events-auto flex items-center gap-3 px-5 py-4 min-w-[300px] max-w-[450px] animate-in slide-in-from-right-10 fade-in duration-300",
-              "glass shadow-2xl border-l-4",
-              toast.type === 'success' && "border-l-success bg-success/10",
-              toast.type === 'error' && "border-l-danger bg-danger/10",
-              toast.type === 'info' && "border-l-primary bg-primary/10",
-              toast.type === 'loading' && "border-l-zinc-500 bg-zinc-500/10"
+              'pointer-events-auto flex items-center gap-3 px-4 py-3 min-w-[280px] max-w-[400px] rounded-xl bg-white border shadow-sm',
+              toast.type === 'success' && 'border-emerald-200',
+              toast.type === 'error' && 'border-red-200',
+              toast.type === 'info' && 'border-slate-200',
+              toast.type === 'loading' && 'border-slate-200'
             )}
           >
-            <div className={cn(
-              "flex-shrink-0",
-              toast.type === 'success' && "text-success",
-              toast.type === 'error' && "text-danger",
-              toast.type === 'info' && "text-primary",
-              toast.type === 'loading' && "text-zinc-500"
-            )}>
-              {toast.type === 'success' && <CheckCircle2 size={20} />}
-              {toast.type === 'error' && <AlertCircle size={20} />}
-              {toast.type === 'info' && <Info size={20} />}
-              {toast.type === 'loading' && <Loader2 size={20} className="animate-spin" />}
+            <div
+              className={cn(
+                'shrink-0',
+                toast.type === 'success' && 'text-emerald-600',
+                toast.type === 'error' && 'text-red-600',
+                toast.type === 'info' && 'text-slate-700',
+                toast.type === 'loading' && 'text-slate-500'
+              )}
+            >
+              {toast.type === 'success' && <CheckCircle2 size={18} />}
+              {toast.type === 'error' && <AlertCircle size={18} />}
+              {toast.type === 'info' && <Info size={18} />}
+              {toast.type === 'loading' && <Loader2 size={18} className="animate-spin" />}
             </div>
-            <p className="text-sm font-semibold text-white flex-1">{toast.message}</p>
+            <p className="text-sm font-medium text-slate-800 flex-1">{toast.message}</p>
             <button
               onClick={() => hideToast(toast.id)}
-              className="text-white/40 hover:text-white transition-colors"
+              className="text-slate-400 hover:text-slate-700 transition-colors"
             >
-              <X size={16} />
+              <X size={15} />
             </button>
           </div>
         ))}

@@ -4,13 +4,12 @@ import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import { getCurrentUser } from "@/lib/actions";
 import LayoutWrapper from "@/components/LayoutWrapper";
-import FirebaseInit from "@/components/FirebaseInit";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "MUNDO DAS BEBIDAS DISK | Sistema de Gestão",
-  description: "Sistema completo para Adega e Disk Bebidas - PDV, Estoque e Delivery",
+  title: "Mundo das Bebidas | Gestão",
+  description: "Sistema leve de gestão: PDV, Produtos, Estoque e Clientes",
 };
 
 export default async function RootLayout({
@@ -22,13 +21,10 @@ export default async function RootLayout({
 
   return (
     <html lang="pt-BR">
-      <body className={`${inter.className} bg-bg-primary text-text-primary selection:bg-primary/30`}>
-        <FirebaseInit />
+      <body className={`${inter.className} bg-bg-primary text-text-primary antialiased`}>
         <div className="layout-container">
-          <Sidebar user={user ?? undefined} aria-label="Sidebar principal" />
-          <LayoutWrapper>
-            {children}
-          </LayoutWrapper>
+          <Sidebar user={user ?? undefined} />
+          <LayoutWrapper>{children}</LayoutWrapper>
         </div>
       </body>
     </html>

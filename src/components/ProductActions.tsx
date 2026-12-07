@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { MoreVertical, Edit2, Trash2, AlertCircle, Loader2 } from 'lucide-react';
+import { MoreVertical, Edit2, Trash2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { deleteProduct } from '@/lib/actions';
 
@@ -42,56 +42,52 @@ const ProductActions: React.FC<ProductActionsProps> = ({ productId, productName 
   };
 
   return (
-    <div className="relative" ref={dropdownRef}>
-      <button 
+    <div className="relative inline-block" ref={dropdownRef}>
+      <button
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 hover:bg-bg-surface rounded-none text-slate-500 hover:text-white transition-all border border-transparent hover:border-border"
+        className="p-2 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+        aria-label="Ações do produto"
       >
         <MoreVertical size={16} />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-52 premium-card !p-0 shadow-2xl z-[100] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute right-0 mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden text-left">
           {!showConfirm ? (
-            <div className="py-1.5">
-              <Link 
+            <div className="py-1">
+              <Link
                 href={`/products/edit/${productId}`}
-                className="flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-slate-400 hover:text-white hover:bg-bg-surface transition-all"
+                className="flex items-center gap-2.5 px-3.5 py-2 text-sm text-slate-700 hover:bg-slate-50"
               >
-                <Edit2 size={14} className="text-primary" />
-                Editar Produto
+                <Edit2 size={14} className="text-slate-500" />
+                Editar
               </Link>
-              <div className="mx-2 my-1 border-t border-border" />
-              <button 
+              <button
                 onClick={() => setShowConfirm(true)}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-danger/70 hover:text-danger hover:bg-danger/5 transition-all"
+                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-sm text-red-600 hover:bg-red-50"
               >
                 <Trash2 size={14} />
-                Excluir Registro
+                Excluir
               </button>
             </div>
           ) : (
-            <div className="p-5 space-y-4">
-              <div className="flex items-center gap-2 text-danger">
-                <AlertCircle size={14} />
-                <span className="text-[10px] font-bold uppercase tracking-wider">Ação Irreversível</span>
-              </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                Confirmar a exclusão de <span className="text-white font-bold">{productName}</span>?
+            <div className="p-3.5 space-y-3">
+              <p className="text-xs text-slate-600">
+                Excluir <span className="font-semibold text-slate-900">{productName}</span>?
               </p>
-              <div className="flex gap-2 pt-1">
-                <button 
+              <div className="flex gap-2">
+                <button
                   onClick={() => setShowConfirm(false)}
-                  className="flex-1 py-2 rounded-none bg-bg-surface text-slate-400 text-[10px] font-bold uppercase hover:text-white transition-all border border-border"
+                  className="flex-1 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50"
                 >
                   Não
                 </button>
-                <button 
+                <button
                   onClick={handleDelete}
                   disabled={isDeleting}
-                  className="flex-1 py-2 rounded-none bg-danger text-white text-[10px] font-bold uppercase hover:bg-danger/80 transition-all flex items-center justify-center"
+                  className="flex-1 py-1.5 rounded-lg bg-red-600 text-white text-xs font-medium hover:bg-red-700 flex items-center justify-center"
                 >
-                  {isDeleting ? <Loader2 size={12} className="animate-spin" /> : 'Sim, Excluir'}
+                  {isDeleting ? <Loader2 size={12} className="animate-spin" /> : 'Excluir'}
                 </button>
               </div>
             </div>

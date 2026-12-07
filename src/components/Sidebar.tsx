@@ -1,19 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { 
-  LayoutDashboard, 
-  ShoppingCart, 
-  Package, 
-  Users, 
-  ClipboardList, 
-  Truck, 
-  BarChart3, 
-  Wallet, 
+import {
+  LayoutDashboard,
+  ShoppingCart,
+  Package,
+  Users,
+  ClipboardList,
   Settings,
-  LogOut
+  LogOut,
+  Menu,
+  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Logo from './Logo';
@@ -28,100 +27,106 @@ interface SidebarProps {
 }
 
 const navItems = [
-  { icon: LayoutDashboard, name: 'Dashboard', href: '/' },
+  { icon: LayoutDashboard, name: 'Resumo', href: '/' },
   { icon: ShoppingCart, name: 'PDV', href: '/pdv' },
   { icon: Package, name: 'Produtos', href: '/products' },
-  { icon: Users, name: 'Clientes', href: '/clients' },
   { icon: ClipboardList, name: 'Estoque', href: '/inventory' },
-  { icon: Truck, name: 'Delivery', href: '/delivery' },
-  { icon: BarChart3, name: 'Relatórios', href: '/reports' },
-  { icon: Wallet, name: 'Financeiro', href: '/finance' },
+  { icon: Users, name: 'Clientes', href: '/clients' },
   { icon: Settings, name: 'Ajustes', href: '/settings' },
 ];
 
 const Sidebar = ({ user }: SidebarProps) => {
   const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  if (!user && pathname === '/login') return null;
 
   const handleLogout = async () => {
     await logout();
   };
 
-  if (!user && pathname === '/login') return null;
-
   return (
-    <aside className={cn(
-      "fixed left-0 top-0 h-screen w-[260px] bg-bg-secondary border-r border-border z-[100] flex flex-col transition-all duration-300 print:hidden",
-      "lg:translate-x-0 -translate-x-full shadow-[20px_0_50px_rgba(0,0,0,0.5)]" 
-    )}>
-      {/* Brand Header */}
-      <div className="px-8 py-12 border-b border-white/5">
-        <Logo className="scale-110 origin-left" />
+    <>
+      {/* Mobile Header */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-white border-b border-slate-200 z-40 px-4 flex items-center justify-between print:hidden">
+        <Logo compact />
+        <button
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+          aria-label="Abrir menu"
+        >
+          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 px-4 py-8 space-y-2 overflow-y-auto custom-scrollbar">
-        <p className="px-4 text-[10px] font-black uppercase text-slate-600 tracking-[0.3em] mb-6 opacity-50">Módulo Operacional</p>
-        
-        {navItems.map((item) => {
-          const isActive = pathname === item.href;
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={cn(
-                "group flex items-center justify-between px-4 py-3.5 rounded-xl transition-all duration-300",
-                isActive 
-                  ? "bg-primary/10 text-primary shadow-[0_0_20px_rgba(249,115,22,0.05)]" 
-                  : "text-slate-500 hover:text-slate-200 hover:bg-white/5"
-              )}
-            >
-              <div className="flex items-center gap-4">
-                <div className={cn(
-                  "p-2 rounded-lg transition-all duration-300",
-                  isActive ? "bg-primary/20 text-primary" : "text-slate-600 group-hover:text-slate-400 group-hover:bg-white/5"
-                )}>
-                  <item.icon size={18} />
-                </div>
-                <span className="text-xs font-bold tracking-tight uppercase">{item.name}</span>
-              </div>
-              {isActive && <div className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]" />}
-            </Link>
-          );
-        })}
-      </nav>
+      {/* Mobile Backdrop */}
+      {mobileOpen && (
+        <div
+          className="lg:hidden fixed inset-0 bg-slate-900/20 z-40"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
 
-      {/* User Footer */}
-      <div className="p-6 bg-bg-primary/50 border-t border-white/5">
-        {user ? (
-          <div className="flex items-center justify-between bg-bg-surface border border-border p-3 rounded-2xl shadow-inner">
-            <div className="flex items-center gap-3 overflow-hidden">
-              <div className="flex-shrink-0 h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-black text-xs shadow-lg">
-                {user.name.substring(0, 2).toUpperCase()}
-              </div>
-              <div className="overflow-hidden">
-                <p className="text-xs font-black text-white truncate leading-none mb-1.5">{user.name}</p>
-                <div className="flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-success shadow-[0_0_8px_var(--success)] animate-pulse" />
-                  <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{user.role}</span>
-                </div>
-              </div>
-            </div>
-            
-            <button 
-              onClick={handleLogout}
-              className="p-2.5 text-slate-600 hover:text-danger hover:bg-danger/10 transition-all cursor-pointer rounded-xl border border-transparent hover:border-danger/20"
-              title="Sair do sistema"
-            >
-              <LogOut size={16} />
-            </button>
-          </div>
-        ) : (
-          <div className="py-2 text-center">
-             <span className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Aguardando Acesso</span>
-          </div>
+      {/* Sidebar */}
+      <aside
+        className={cn(
+          'fixed left-0 top-0 h-screen w-[240px] bg-white border-r border-slate-200 z-50 flex flex-col transition-transform duration-200 print:hidden',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
-      </div>
-    </aside>
+      >
+        <div className="px-5 py-5 border-b border-slate-100">
+          <Logo />
+        </div>
+
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto custom-scrollbar">
+          {navItems.map((item) => {
+            const isActive =
+              item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                )}
+              >
+                <item.icon size={18} strokeWidth={isActive ? 2 : 1.75} />
+                <span>{item.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="p-3 border-t border-slate-100">
+          {user ? (
+            <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="h-8 w-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-semibold text-xs shrink-0">
+                  {user.name.substring(0, 2).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900 truncate">{user.name}</p>
+                  <p className="text-[11px] text-slate-500 uppercase">{user.role}</p>
+                </div>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                title="Sair"
+              >
+                <LogOut size={16} />
+              </button>
+            </div>
+          ) : (
+            <div className="py-2 text-center text-xs text-slate-400">Sem sessão</div>
+          )}
+        </div>
+      </aside>
+    </>
   );
 };
 

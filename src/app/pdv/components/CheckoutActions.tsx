@@ -1,16 +1,7 @@
 'use client';
 
 import React from 'react';
-import { 
-  Banknote, 
-  QrCode, 
-  CreditCard, 
-  Clock, 
-  Ticket, 
-  Plus, 
-  Receipt,
-  Calendar as CalendarIcon
-} from 'lucide-react';
+import { Banknote, QrCode, CreditCard, Clock, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface CheckoutActionsProps {
@@ -46,156 +37,118 @@ export function CheckoutActions({
   setDueDate,
   isLoading,
   onFinalize,
-  isDisabled
+  isDisabled,
 }: CheckoutActionsProps) {
   const change = typeof amountReceived === 'number' ? Math.max(0, amountReceived - total) : 0;
 
   const paymentMethods = [
-    { id: 'DINHEIRO', icon: Banknote, label: 'Espécie' },
+    { id: 'DINHEIRO', icon: Banknote, label: 'Dinheiro' },
     { id: 'PIX', icon: QrCode, label: 'Pix' },
     { id: 'CARTAO', icon: CreditCard, label: 'Cartão' },
-    { id: 'RECEBER_DEPOIS', icon: Clock, label: 'Pagar Depois' },
+    { id: 'RECEBER_DEPOIS', icon: Clock, label: 'A Prazo' },
   ];
 
   return (
-    <div className="p-6 bg-bg-secondary/40 border-t-2 border-primary space-y-6">
-      <div className="space-y-4">
-        {/* Subtotal & Adjustments */}
-        <div className="space-y-2">
-          <div className="flex justify-between items-center px-1">
-            <span className="text-[10px] text-zinc-400 font-black uppercase tracking-widest">Subtotal</span>
-            <span className="text-sm font-bold text-zinc-300">R$ {subtotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-          </div>
+    <div className="p-4 bg-slate-50 border-t border-slate-200 space-y-3.5">
+      <div className="flex justify-between items-center text-xs text-slate-500">
+        <span>Subtotal</span>
+        <span className="font-medium text-slate-700">
+          R$ {subtotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+        </span>
+      </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[9px] text-zinc-500 font-black uppercase tracking-widest ml-1">Desconto</label>
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-bg-surface/60 border border-border focus-within:border-primary/50 transition-all">
-                <Ticket size={14} className="text-primary/60" />
-                <input
-                  type="number"
-                  value={discount || ''}
-                  onChange={(e) => setDiscount(Number(e.target.value))}
-                  placeholder="0,00"
-                  className="w-full bg-transparent outline-none text-sm font-bold text-white placeholder:text-zinc-700"
-                />
-              </div>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[9px] text-zinc-500 font-black uppercase tracking-widest ml-1">Acréscimo</label>
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-bg-surface/60 border border-border focus-within:border-primary/50 transition-all">
-                <Plus size={14} className="text-primary/60" />
-                <input
-                  type="number"
-                  value={surcharge || ''}
-                  onChange={(e) => setSurcharge(Number(e.target.value))}
-                  placeholder="0,00"
-                  className="w-full bg-transparent outline-none text-sm font-bold text-white placeholder:text-zinc-700"
-                />
-              </div>
-            </div>
-          </div>
+      <div className="grid grid-cols-2 gap-2.5">
+        <div>
+          <label className="text-[11px] font-medium text-slate-500 block mb-1">Desconto (R$)</label>
+          <input
+            type="number"
+            value={discount || ''}
+            onChange={(e) => setDiscount(Number(e.target.value))}
+            placeholder="0,00"
+            className="input-clean !py-1.5 text-sm"
+          />
         </div>
-
-        {/* Total Display */}
-        <div className="flex flex-col items-center py-4 px-6 rounded-2xl bg-primary/5 border border-primary/20 shadow-inner">
-          <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em] mb-1">Total a Receber</span>
-          <span className="text-4xl font-black text-white tracking-tighter">
-            R$ {total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-          </span>
+        <div>
+          <label className="text-[11px] font-medium text-slate-500 block mb-1">Acréscimo (R$)</label>
+          <input
+            type="number"
+            value={surcharge || ''}
+            onChange={(e) => setSurcharge(Number(e.target.value))}
+            placeholder="0,00"
+            className="input-clean !py-1.5 text-sm"
+          />
         </div>
+      </div>
 
-        {/* Payment Methods Grid */}
-        <div className="grid grid-cols-2 gap-2">
-          {paymentMethods.map(method => (
-            <button
-              key={method.id}
-              onClick={() => setPaymentMethod(method.id)}
-              className={cn(
-                "flex flex-col items-center justify-center gap-2 p-3 rounded-xl border transition-all text-center min-h-[72px]",
-                paymentMethod === method.id
-                  ? "border-primary bg-primary/20 text-primary shadow-[0_0_20px_rgba(249,115,22,0.15)] ring-1 ring-primary/50"
-                  : "border-border bg-bg-surface/40 text-zinc-500 hover:border-primary/40 hover:text-zinc-300"
-              )}
-            >
-              <method.icon size={20} />
-              <span className="text-[9px] font-black uppercase tracking-widest">{method.label}</span>
-            </button>
-          ))}
-        </div>
+      <div className="flex items-center justify-between py-2.5 px-3 rounded-lg bg-white border border-slate-200">
+        <span className="text-xs font-semibold text-slate-500 uppercase">Total</span>
+        <span className="text-xl font-bold text-slate-900">
+          R$ {total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+        </span>
+      </div>
 
-        {/* Cash Payment specific details */}
-        {paymentMethod === 'DINHEIRO' && (
-          <div className="space-y-3 pt-2 animate-in slide-in-from-top-2 duration-300">
-            <div className="flex justify-between items-center p-4 rounded-xl bg-bg-surface/80 border border-primary/30 shadow-xl">
-              <div className="flex flex-col">
-                <span className="text-[9px] text-primary font-black uppercase tracking-widest leading-none mb-1">Valor Recebido</span>
-                <div className="flex items-center gap-2 text-zinc-400">
-                  <Banknote size={16} />
-                  <span className="text-[10px] font-bold uppercase">Em espécie</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-black text-zinc-500">R$</span>
-                <input
-                  type="number"
-                  value={amountReceived}
-                  onChange={(e) => setAmountReceived(e.target.value === '' ? '' : Number(e.target.value))}
-                  placeholder="0,00"
-                  autoFocus
-                  className="w-28 bg-transparent text-right outline-none text-2xl font-black text-white placeholder:text-zinc-800"
-                />
-              </div>
-            </div>
-
-            {typeof amountReceived === 'number' && amountReceived > total && (
-              <div className="flex justify-between items-center p-4 rounded-xl bg-success/10 border border-success/30 shadow-[0_0_20px_rgba(16,185,129,0.05)]">
-                <span className="text-[10px] font-black text-success uppercase tracking-widest">Troco a devolver</span>
-                <span className="text-2xl font-black text-white tracking-tighter">
-                  R$ {change.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                </span>
-              </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {paymentMethods.map((method) => (
+          <button
+            key={method.id}
+            onClick={() => setPaymentMethod(method.id)}
+            className={cn(
+              'flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer',
+              paymentMethod === method.id
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
             )}
-          </div>
-        )}
+          >
+            <method.icon size={15} />
+            <span className="text-[11px]">{method.label}</span>
+          </button>
+        ))}
+      </div>
 
-        {/* Credit Payment specific details */}
-        {paymentMethod === 'RECEBER_DEPOIS' && (
-          <div className="space-y-2 pt-2 animate-in slide-in-from-top-2 duration-300">
-            <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-1 flex items-center gap-2">
-              <CalendarIcon size={12} className="text-primary" />
-              Data para Recebimento
-            </label>
+      {paymentMethod === 'DINHEIRO' && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2">
+            <span className="text-xs font-medium text-slate-600">Valor recebido</span>
             <input
-              type="date"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-              className={cn(
-                "w-full bg-bg-surface border border-primary/30 p-4 rounded-xl outline-none",
-                "focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all text-sm font-bold text-white",
-                "color-scheme-dark"
-              )}
+              type="number"
+              value={amountReceived}
+              onChange={(e) => setAmountReceived(e.target.value === '' ? '' : Number(e.target.value))}
+              placeholder="0,00"
+              className="w-24 text-right outline-none text-sm font-bold text-slate-900"
             />
           </div>
-        )}
-      </div>
+          {typeof amountReceived === 'number' && amountReceived > total && (
+            <div className="flex justify-between items-center px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs">
+              <span className="font-medium text-emerald-700">Troco</span>
+              <span className="font-bold text-emerald-800">
+                R$ {change.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {paymentMethod === 'RECEBER_DEPOIS' && (
+        <div>
+          <label className="text-[11px] font-medium text-slate-500 block mb-1">
+            Data de vencimento
+          </label>
+          <input
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            className="input-clean !py-1.5 text-sm"
+          />
+        </div>
+      )}
 
       <button
         onClick={onFinalize}
         disabled={isDisabled || isLoading}
-        className={cn(
-          "w-full py-5 bg-primary hover:bg-primary-hover text-white rounded-xl font-black text-sm uppercase tracking-[0.2em]",
-          "shadow-[0_10px_30px_-10px_rgba(249,115,22,0.4)] transition-all flex items-center justify-center gap-4",
-          "disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed group active:scale-[0.98]",
-          isLoading && "cursor-wait"
-        )}
+        className="w-full btn-primary !py-2.5"
       >
-        {isLoading ? (
-          <Plus size={20} className="animate-spin" />
-        ) : (
-          <Receipt size={20} className="group-hover:rotate-12 transition-transform" />
-        )}
-        <span>Finalizar Pedido (F9)</span>
+        {isLoading && <Loader2 size={16} className="animate-spin" />}
+        <span>Finalizar Venda (F9)</span>
       </button>
     </div>
   );

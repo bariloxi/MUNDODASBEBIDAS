@@ -28,7 +28,7 @@ const PDVPage = () => {
     updateQuantity,
     clearCart,
     subtotal,
-    total
+    total,
   } = useCart();
 
   const { showToast } = useToast();
@@ -61,7 +61,6 @@ const PDVPage = () => {
       return;
     }
     setIsLoading(true);
-    showToast('Processando venda...', 'loading');
     try {
       const res = await completeSale({
         paymentMethod,
@@ -69,11 +68,11 @@ const PDVPage = () => {
         total,
         clientId: selectedClient?.id,
         dueDate: paymentMethod === 'RECEBER_DEPOIS' ? dueDate : undefined,
-        items: cart.map(item => ({
+        items: cart.map((item) => ({
           productId: item.id,
           quantity: item.quantity,
-          price: item.sellPrice
-        }))
+          price: item.sellPrice,
+        })),
       });
       if (res.success && res.sale) {
         setLastSaleId(res.sale.id);
@@ -83,20 +82,17 @@ const PDVPage = () => {
         setSelectedClient(null);
         setDueDate('');
         showToast('Venda finalizada com sucesso!', 'success');
-        // Auto-reset success message after 30s
-        setTimeout(() => setIsSuccess(false), 30000);
       } else {
         showToast(res.error || 'Erro ao finalizar venda', 'error');
       }
     } catch (error) {
       console.error('Erro ao finalizar venda:', error);
-      showToast('Erro crítico ao processar venda', 'error');
+      showToast('Erro ao processar venda', 'error');
     } finally {
       setIsLoading(false);
     }
   }, [cart, total, paymentMethod, selectedClient, dueDate, amountReceived, discount, showToast, clearCart]);
 
-  // Keyboard Shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'F9') {
@@ -106,22 +102,21 @@ const PDVPage = () => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleFinalize]); // Dependencies for closure
+  }, [handleFinalize]);
 
   return (
-    <div className="h-[calc(100vh-140px)] flex gap-8 pb-6 animate-in fade-in duration-500">
-      {/* Left Column: Product Selection */}
+    <div className="flex flex-col lg:flex-row lg:h-[calc(100vh-4rem)] gap-6">
       <ProductGrid onAddToCart={handleAddToCart} />
 
-      {/* Right Column: Checkout Sidebar */}
-      <div className="w-[380px] lg:w-[420px] flex-shrink-0 flex flex-col gap-5">
-        <div className="flex-1 flex flex-col min-h-0">
+      <div className="w-full lg:w-[380px] shrink-0 flex flex-col gap-3 min-h-0">
+        <div className="flex-1 flex flex-col min-h-[360px] bg-white border border-slate-200 rounded-xl overflow-hidden">
           <CartSidebar
             items={cart}
             onUpdateQuantity={updateQuantity}
             onRemove={removeFromCart}
             isSuccess={isSuccess}
             lastSaleId={lastSaleId}
+            onNewSale={() => setIsSuccess(false)}
           />
 
           <CheckoutActions

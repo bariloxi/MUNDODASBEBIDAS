@@ -1,158 +1,98 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --color-bg-primary: #000000;
-  --color-bg-secondary: #050505;
-  --color-bg-surface: #111111;
-  --color-bg-accent: #1a1a1a;
-  
-  --color-primary: #f97316;
-  --color-primary-hover: #ea580c;
-  --color-primary-glow: rgba(249, 115, 22, 0.2);
-  
-  --color-secondary: #3f3f46;
-  --color-secondary-hover: #52525b;
-  
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #a1a1aa;
-  --color-text-muted: #52525b;
-  
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.15);
-  
-  --color-success: #10b981;
-  --color-danger: #ef4444;
-  --color-warning: #f59e0b;
+  --color-bg-primary: #f8fafc;
+  --color-bg-secondary: #ffffff;
+  --color-bg-surface: #ffffff;
+  --color-bg-accent: #f1f5f9;
+
+  --color-primary: #0f172a;
+  --color-primary-hover: #1e293b;
+  --color-brand: #ea580c;
+
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94a3b8;
+
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  --color-success: #059669;
+  --color-danger: #dc2626;
+  --color-warning: #d97706;
 }
 
 :root {
-  /* Vanilla CSS Custom Properties map */
-  --bg-primary: #000000;
-  --bg-secondary: #050505;
-  --bg-surface: #111111;
-  --bg-accent: #1a1a1a;
-  
-  --primary: #f97316;
-  --primary-hover: #ea580c;
-  --primary-glow: rgba(249, 115, 22, 0.2);
-  
-  --secondary: #3f3f46;
-  --secondary-hover: #52525b;
-  
-  --text-primary: #ffffff;
-  --text-secondary: #a1a1aa;
-  --text-muted: #52525b;
-  
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
-  
-  --success: #10b981;
-  --danger: #ef4444;
-  --warning: #f59e0b;
-  
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-accent: #f1f5f9;
+
+  --primary: #0f172a;
+  --primary-hover: #1e293b;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --success: #059669;
+  --danger: #dc2626;
+  --warning: #d97706;
+
   --sidebar-width: 240px;
-  
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-  
-  --glass: rgba(17, 17, 17, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-blur: 12px;
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
-  margin: 0;
 }
 
 html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
-  background: var(--bg-primary);
+  background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
-  scrollbar-width: thin;
-  scrollbar-color: var(--primary) transparent;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: -0.02em;
-}
-
-/* Premium Card System - Glassmorphism Update */
-.premium-card {
-  background: linear-gradient(145deg, #1a1a1a, #111111);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+/* Clean Minimalist Card */
+.clean-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 1rem;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  padding: 1.25rem;
 }
 
-.premium-card:hover {
-  border-color: rgba(249, 115, 22, 0.5);
-  background: linear-gradient(145deg, #222222, #151515);
-  transform: translateY(-5px) scale(1.02);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(249, 115, 22, 0.1);
-}
-
-.premium-card::after {
-  display: none !important;
-  content: none !important;
-  pointer-events: none !important;
-}
-
-.premium-card:hover::after {
-  opacity: 1;
-}
-
-.glass {
-  background: rgba(15, 15, 15, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-}
-
-/* Stable Layout Core */
+/* Clean Layout Core */
 .layout-container {
   min-height: 100vh;
-  position: relative;
-  background: var(--bg-primary);
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.03) 0, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(249, 115, 22, 0.03) 0, transparent 50%);
+  background-color: var(--bg-primary);
 }
 
 .main-content {
   margin-left: var(--sidebar-width);
   min-height: 100vh;
   width: calc(100% - var(--sidebar-width));
-  padding: 2.5rem 3.5rem;
-  background: radial-gradient(circle at top left, #050505 0%, #000000 100%);
-  position: relative;
-  z-index: 10;
+  padding: 2rem 2.5rem;
 }
 
-/* Standard Data Table */
+@media (max-width: 1024px) {
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+    padding: 1.25rem;
+    padding-top: 4.5rem;
+  }
+}
+
+/* Clean Tables */
 .table-container {
   overflow-x: auto;
-  border: 1px solid var(--border);
-  background: rgba(5, 5, 5, 0.4);
-  border-radius: var(--radius-lg);
+  background: #ffffff;
+  border-radius: 12px;
 }
 
 table {
@@ -161,21 +101,21 @@ table {
 }
 
 th {
-  background: rgba(10, 10, 10, 0.9);
+  background: #f8fafc;
   color: var(--text-secondary);
-  font-weight: 800;
-  font-size: 0.65rem;
+  font-weight: 600;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  padding: 1rem 1.75rem;
+  letter-spacing: 0.04em;
+  padding: 0.875rem 1.25rem;
   text-align: left;
-  border-bottom: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border);
 }
 
 td {
-  padding: 1rem 1.75rem;
+  padding: 0.875rem 1.25rem;
   color: var(--text-primary);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   border-bottom: 1px solid var(--border);
 }
 
@@ -183,40 +123,85 @@ tr:last-child td {
   border-bottom: none;
 }
 
-tr:hover td {
-  background: rgba(255, 255, 255, 0.02);
+tbody tr:hover td {
+  background: #f8fafc;
 }
 
-/* Button Refinement */
+/* Clean Buttons */
 .btn-primary {
-  background: var(--primary);
-  color: white;
-  font-weight: 700;
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: var(--radius-md);
+  background-color: var(--primary);
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.625rem 1.125rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  font-size: 0.85rem;
+  transition: background-color 0.15s ease;
+  font-size: 0.875rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  gap: 0.5rem;
 }
 
 .btn-primary:hover {
-  background: var(--primary-hover);
-  box-shadow: 0 0 20px var(--primary-glow);
-  transform: translateY(-1px);
+  background-color: var(--primary-hover);
 }
 
-.btn-primary:active {
-  transform: translateY(0);
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-/* Custom Scrollbar */
+.btn-secondary {
+  background-color: #ffffff;
+  color: var(--text-primary);
+  font-weight: 500;
+  padding: 0.625rem 1.125rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-accent);
+  border-color: var(--border-strong);
+}
+
+/* Light Form Controls */
+select,
+input,
+textarea {
+  color-scheme: light;
+}
+
+.input-clean {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border-radius: 8px;
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.input-clean:focus {
+  border-color: var(--primary);
+}
+
+.input-clean::placeholder {
+  color: var(--text-muted);
+}
+
+/* Subtle Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -227,97 +212,10 @@ tr:hover td {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 10px;
+  background: #cbd5e1;
+  border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--primary);
-}
-
-/* Chrome DevTools Hide - Full Reset */
-#nextjs-portal, 
-.nextjs-toast, 
-#devtools-indicator, 
-[data-nextjs-toast], 
-[data-nextjs-portal],
-[id^="__next-ext-"] {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-/* Animations */
-.animate-fade-in {
-  animation: fadeIn 0.35s ease-out forwards;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (max-width: 1024px) {
-  .main-content {
-    margin-left: 0 !important;
-    width: 100% !important;
-    padding: 1.5rem !important;
-  }
-}
-
-/* Select/Input Resets */
-select, input {
-  color-scheme: dark;
-}
-
-/* Print Overrides - Nota Fiscal Isolada */
-@media print {
-  body.printing-invoice .layout-container,
-  body.printing-invoice aside,
-  body.printing-invoice .main-content {
-    display: none !important;
-  }
-
-  body.printing-invoice .invoice-print-container {
-    position: static !important;
-    display: flex !important;
-    justify-content: center !important;
-    background: white !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    width: 100% !important;
-    height: auto !important;
-    overflow: visible !important;
-  }
-
-  body.printing-invoice .invoice-print-container > div {
-    border: none !important;
-    box-shadow: none !important;
-    max-width: none !important;
-    max-height: none !important;
-    width: auto !important;
-    display: block !important;
-  }
-
-  /* Force White Background on Invoice Template during print */
-  .invoice-print-container [class*="bg-slate-100"],
-  .invoice-print-container .bg-slate-100 {
-    background-color: white !important;
-  }
-
-  /* Optimize thermal receipt for standard A4 or continuous paper */
-  @page {
-    margin: 0;
-    size: auto;
-  }
-}
-
-.force-black-text {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
+  background: #94a3b8;
 }

@@ -10,9 +10,9 @@ interface SearchInputProps {
   className?: string;
 }
 
-const SearchInput: React.FC<SearchInputProps> = ({ 
-  placeholder = "Buscar...", 
-  className 
+const SearchInput: React.FC<SearchInputProps> = ({
+  placeholder = 'Buscar...',
+  className,
 }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -20,6 +20,9 @@ const SearchInput: React.FC<SearchInputProps> = ({
   const [text, setText] = useState(searchParams.get('q') || '');
 
   useEffect(() => {
+    const currentQ = searchParams.get('q') || '';
+    if (text === currentQ) return;
+
     const timeout = setTimeout(() => {
       const params = new URLSearchParams(searchParams.toString());
       if (text) {
@@ -27,21 +30,22 @@ const SearchInput: React.FC<SearchInputProps> = ({
       } else {
         params.delete('q');
       }
-      router.push(`${pathname}?${params.toString()}`);
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname);
     }, 300);
 
     return () => clearTimeout(timeout);
   }, [text, pathname, router, searchParams]);
 
   return (
-    <div className={cn("relative group", className)}>
-      <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-primary transition-colors" size={16} />
-      <input 
-        type="text" 
+    <div className={cn('relative', className)}>
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+      <input
+        type="text"
         placeholder={placeholder}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="w-full pl-11 pr-4 py-2.5 rounded-none bg-bg-surface border border-border focus:border-primary/40 outline-none text-xs font-semibold transition-all text-white placeholder:text-slate-600"
+        className="input-clean !pl-9"
       />
     </div>
   );

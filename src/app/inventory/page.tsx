@@ -1,172 +1,158 @@
 import React from 'react';
-import { ClipboardList, TrendingDown, Package, AlertCircle, History } from 'lucide-react';
+import { Package, AlertCircle, TrendingDown } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import StockAdjuster from '@/components/StockAdjuster';
 import SearchInput from '@/components/SearchInput';
-import { cn } from '@/lib/utils';
+import { cn, formatDateTime } from '@/lib/utils';
+
+export const dynamic = 'force-dynamic';
 
 async function getInventoryData(search?: string) {
-const productsRaw = await prisma.product.findMany({
-    where: search ? {
-      OR: [
-        { name: { contains: search } },
-        { brand: { contains: search } },
-        { barcode: { contains: search } }
-      ]
-    } : undefined,
+  const productsRaw = await prisma.product.findMany({
+    where: search
+      ? {
+          OR: [
+            { name: { contains: search, mode: 'insensitive' } },
+            { brand: { contains: search, mode: 'insensitive' } },
+            { barcode: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : undefined,
     include: {
-      saleItems: true
+      saleItems: true,
     },
-    orderBy: { name: 'asc' }
+    orderBy: { name: 'asc' },
   });
 
-  const products = productsRaw.map(p => ({
+  const products = productsRaw.map((p) => ({
     ...p,
-    sold: p.saleItems.reduce((acc, item) => acc + item.quantity, 0)
+    sold: p.saleItems.reduce((acc, item) => acc + item.quantity, 0),
   }));
 
   const sales = await prisma.sale.findMany({
+    where: { status: { not: 'CANCELADA' } },
     include: {
       items: {
-        include: {
-          product: true
-        }
-      }
+        include: { product: true },
+      },
     },
-    orderBy: {
-      createdAt: 'desc'
-    },
-    take: 10
+    orderBy: { createdAt: 'desc' },
+    take: 10,
   });
 
-  const history = sales.flatMap(sale => 
-    sale.items.map(item => ({
-      id: `${sale.id}-${item.productId}`,
+  const history = sales.flatMap((sale) =>
+    sale.items.map((item) => ({
+      id: `${sale.id}-${item.id}`,
       date: sale.createdAt,
-      type: 'SAÍDA',
       product: item.product.name,
       quantity: item.quantity,
-      details: `Venda #${sale.id.toString().padStart(4, '0')}`
     }))
   );
 
-  const lowStockCount = products.filter(p => p.stock <= (p.minStock || 5)).length;
+  const lowStockCount = products.filter((p) => p.stock <= (p.minStock || 5)).length;
+  const totalUnits = products.reduce((acc, p) => acc + (p.stock || 0), 0);
 
-  return { products, history, lowStockCount };
+  return { products, history, lowStockCount, totalUnits };
 }
 
-const InventoryPage = async ({ searchParams }: { searchParams: Promise<{ q?: string }> }) => {
+export default async function InventoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const { q } = await searchParams;
-  const { products, history, lowStockCount } = await getInventoryData(q);
+  const { products, history, lowStockCount, totalUnits } = await getInventoryData(q);
 
   return (
-    <div className="space-y-8 pb-10">
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-primary font-semibold text-xs uppercase tracking-wider">
-            <Package size={14} />
-            <span>Gestão de Ativos</span>
-          </div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight">Logística de Estoque</h1>
-          <p className="text-slate-400 text-sm">Monitoramento de ativos e controle de movimentação.</p>
+    <div className="space-y-6 max-w-6xl">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Estoque</h1>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Ajuste quantidades e acompanhe alertas de reposição.
+          </p>
         </div>
-        <div className="flex items-center gap-3 bg-bg-surface/50 border border-border py-2 px-5 rounded-none text-xs font-semibold text-slate-300 shadow-sm">
-          <Package size={14} className="text-primary" />
-          {products.length} SKU&apos;s Ativos
+        <div className="text-xs font-medium text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-lg w-fit">
+          {products.length} {products.length === 1 ? 'item' : 'itens'} cadastrados
         </div>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {[
-          { 
-            label: 'Saídas de Estoque', 
-            value: `${history.length} uni`, 
-            icon: TrendingDown, 
-            color: 'text-success', 
-            bg: 'bg-success/10' 
-          },
-          { 
-            label: 'Itens em Depósito', 
-            value: `${products.reduce((acc: number, p) => acc + (p.stock || 0), 0)} itens`, 
-            icon: Package, 
-            color: 'text-primary', 
-            bg: 'bg-primary/10' 
-          },
-          { 
-            label: 'Alertas de Reposição', 
-            value: `${lowStockCount} alertas`, 
-            icon: AlertCircle, 
-            color: 'text-danger', 
-            bg: 'bg-danger/10' 
-          },
-        ].map((item, i) => (
-          <div key={i} className="premium-card group">
-            <div className="flex items-center gap-4 mb-5">
-              <div className={cn("p-3 rounded-none border border-border transition-colors shadow-sm", item.bg, item.color)}>
-                <item.icon size={22} />
-              </div>
-              <h3 className="text-xs font-semibold text-slate-400">{item.label}</h3>
-            </div>
-            <p className="text-2xl font-bold text-white tracking-tight">{item.value}</p>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="clean-card flex items-start justify-between">
+          <div>
+            <p className="text-xs font-medium text-slate-500">Total em Estoque</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{totalUnits} un</p>
           </div>
-        ))}
+          <div className="p-2.5 rounded-lg bg-slate-100 text-slate-700">
+            <Package size={18} />
+          </div>
+        </div>
+
+        <div className="clean-card flex items-start justify-between">
+          <div>
+            <p className="text-xs font-medium text-slate-500">Alertas de Reposição</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{lowStockCount}</p>
+          </div>
+          <div className="p-2.5 rounded-lg bg-red-50 text-red-600">
+            <AlertCircle size={18} />
+          </div>
+        </div>
+
+        <div className="clean-card flex items-start justify-between">
+          <div>
+            <p className="text-xs font-medium text-slate-500">Saídas Recentes</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{history.length}</p>
+          </div>
+          <div className="p-2.5 rounded-lg bg-slate-100 text-slate-700">
+            <TrendingDown size={18} />
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-        {/* current Stock Table */}
-        <div className="premium-card !p-0 overflow-hidden flex flex-col">
-          <div className="p-6 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-secondary/20">
-            <h2 className="text-lg font-bold flex items-center gap-3 text-white">
-              <div className="p-1.5 rounded-none bg-primary/10 text-primary"><ClipboardList size={18} /></div>
-              Inventário Ativo
-            </h2>
-            <div className="w-full sm:w-[260px]">
-              <SearchInput placeholder="Filtrar por nome ou SKU..." />
-            </div>
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 clean-card !p-0 overflow-hidden">
+          <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-slate-900">Inventário</h2>
+            <SearchInput placeholder="Filtrar produto..." className="w-full sm:w-64" />
           </div>
           <div className="max-h-[500px] overflow-y-auto custom-scrollbar">
-            <table className="w-full text-left">
+            <table>
               <thead>
-                <tr className="bg-bg-surface/30 text-[10px] font-bold uppercase text-slate-500 tracking-wider">
-                  <th className="px-6 py-4">Produto / SKU</th>
-                  <th className="px-6 py-4 text-center">Vendido</th>
-                  <th className="px-6 py-4 text-center">No Estoque</th>
-                  <th className="px-6 py-4 text-right">Ações</th>
+                <tr>
+                  <th>Produto</th>
+                  <th className="text-center">Vendidos</th>
+                  <th className="text-center">Atual</th>
+                  <th className="text-right">Ajustar</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {products.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-6 py-12 text-center text-slate-500 text-sm">Nenhum registro encontrado.</td>
+                    <td colSpan={4} className="py-12 text-center text-sm text-slate-400">
+                      Nenhum produto encontrado.
+                    </td>
                   </tr>
                 ) : (
                   products.map((p) => (
-                    <tr key={p.id} className="hover:bg-bg-surface/40 transition-colors group">
-                      <td className="px-6 py-4">
-                        <p className="font-bold text-sm text-slate-200 group-hover:text-white transition-colors">{p.name}</p>
-                        <p className="text-[10px] text-slate-500 mt-0.5 font-medium uppercase tracking-tight">{p.brand || 'Selection'}</p>
+                    <tr key={p.id}>
+                      <td>
+                        <p className="font-semibold text-slate-900">{p.name}</p>
+                        <p className="text-xs text-slate-500">{p.brand || 'Sem marca'}</p>
                       </td>
-                      <td className="px-6 py-4 text-center">
-                        <span className="text-sm font-bold text-blue-400">
-                          {p.sold} un
+                      <td className="text-center text-slate-600 font-medium">{p.sold} un</td>
+                      <td className="text-center">
+                        <span
+                          className={cn(
+                            'inline-flex px-2 py-0.5 rounded-md text-xs font-medium',
+                            p.stock <= (p.minStock || 5)
+                              ? 'bg-red-50 text-red-700'
+                              : 'bg-slate-100 text-slate-700'
+                          )}
+                        >
+                          {p.stock} un
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-center">
-                        <div className="flex items-center justify-center gap-2">
-                          <span className={cn(
-                            "text-sm font-bold tracking-tight",
-                            p.stock <= (p.minStock || 5) ? 'text-danger' : 'text-slate-300'
-                          )}>
-                            {p.stock} un
-                          </span>
-                          {p.stock <= (p.minStock || 5) && (
-                            <div className="flex items-center gap-1 text-[9px] font-bold text-danger uppercase border border-danger/20 px-1.5 py-0.5 rounded bg-danger/5">
-                              <AlertCircle size={10} /> Crítico
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="text-right">
                         <StockAdjuster productId={p.id} initialStock={p.stock} />
                       </td>
                     </tr>
@@ -177,47 +163,38 @@ const InventoryPage = async ({ searchParams }: { searchParams: Promise<{ q?: str
           </div>
         </div>
 
-        {/* History Table */}
-        <div className="premium-card !p-0 overflow-hidden flex flex-col">
-          <div className="p-6 border-b border-border flex items-center justify-between bg-bg-secondary/20">
-            <h2 className="text-lg font-bold flex items-center gap-3 text-white">
-              <div className="p-1.5 rounded-none bg-primary/10 text-primary"><History size={18} /></div>
-              Histórico de Movimentação
-            </h2>
-            <div className="flex items-center gap-2 text-[10px] font-bold uppercase text-slate-500 tracking-wider">
-              Últimas 10 Operações
-            </div>
+        <div className="clean-card !p-0 overflow-hidden">
+          <div className="p-4 border-b border-slate-200">
+            <h2 className="text-sm font-semibold text-slate-900">Movimentações Recentes</h2>
           </div>
           <div className="max-h-[500px] overflow-y-auto custom-scrollbar">
-            <table className="w-full text-left">
+            <table>
               <thead>
-                <tr className="bg-bg-surface/30 text-[10px] font-bold uppercase text-slate-500 tracking-wider">
-                  <th className="px-6 py-4">Data</th>
-                  <th className="px-6 py-4">Produto</th>
-                  <th className="px-6 py-4 text-right">Fluxo</th>
+                <tr>
+                  <th>Produto</th>
+                  <th className="text-right">Saída</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {history.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="px-6 py-12 text-center text-slate-500 text-sm">Sem registros recentes.</td>
+                    <td colSpan={2} className="py-12 text-center text-sm text-slate-400">
+                      Sem movimentações recentes.
+                    </td>
                   </tr>
                 ) : (
                   history.map((item) => (
-                    <tr key={item.id} className="hover:bg-bg-surface/40 transition-colors group">
-                      <td className="px-6 py-4">
-                        <p className="text-xs font-medium text-slate-400">
-                          {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(item.date)}
+                    <tr key={item.id}>
+                      <td>
+                        <p className="font-medium text-slate-900">{item.product}</p>
+                        <p className="text-xs text-slate-400">
+                          {formatDateTime(item.date.toISOString())}
                         </p>
                       </td>
-                      <td className="px-6 py-4">
-                        <p className="font-bold text-sm text-slate-200 group-hover:text-white transition-colors">{item.product}</p>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-danger/5 border border-danger/10 text-danger shadow-sm">
-                          <TrendingDown size={12} />
-                          <span className="text-xs font-bold">-{item.quantity}</span>
-                        </div>
+                      <td className="text-right">
+                        <span className="inline-flex px-2 py-0.5 rounded bg-red-50 text-red-700 text-xs font-medium">
+                          -{item.quantity}
+                        </span>
                       </td>
                     </tr>
                   ))
@@ -229,6 +206,4 @@ const InventoryPage = async ({ searchParams }: { searchParams: Promise<{ q?: str
       </div>
     </div>
   );
-};
-
-export default InventoryPage;
+}

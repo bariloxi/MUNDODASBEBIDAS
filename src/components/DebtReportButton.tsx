@@ -25,15 +25,18 @@ export default function DebtReportButton({ clientId, clientName }: DebtReportBut
       if (win) {
         let allItemsHtml = '';
         sales.forEach((sale) => {
-          allItemsHtml += `<div style="margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
-            <div style="font-weight: bold; font-size: 14px; margin-bottom: 10px;">Venda #${sale.id.toString().padStart(4, '0')} - ${new Date(sale.createdAt).toLocaleDateString('pt-BR')}</div>
-            ${sale.items.map((item) => `
-              <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
-                <div style="flex: 1;">${item.quantity}x ${item.product.name} ${item.product.brand || ''} ${item.product.volume || ''}</div>
-                <div style="text-align: right;">R$ ${(item.price * item.quantity).toFixed(2)}</div>
-              </div>
-            `).join('')}
-            <div style="text-align: right; font-weight: bold; margin-top: 5px;">Subtotal: R$ ${sale.total.toFixed(2)}</div>
+          allItemsHtml += `<div style="margin-bottom:16px;border-bottom:1px solid #eee;padding-bottom:10px;">
+            <div style="font-weight:bold;font-size:13px;margin-bottom:6px;">Venda #${sale.id.toString().padStart(4, '0')} - ${new Date(sale.createdAt).toLocaleDateString('pt-BR')}</div>
+            ${sale.items
+              .map(
+                (item) => `
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+                <span>${item.quantity}x ${item.product.name} ${item.product.brand || ''} ${item.product.volume || ''}</span>
+                <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
+              </div>`
+              )
+              .join('')}
+            <div style="text-align:right;font-weight:bold;font-size:12px;margin-top:4px;">Subtotal: R$ ${sale.total.toFixed(2)}</div>
           </div>`;
         });
 
@@ -42,35 +45,23 @@ export default function DebtReportButton({ clientId, clientName }: DebtReportBut
         win.document.write(`
           <html>
             <head>
-              <title>Relatório de Débitos - ${clientName}</title>
+              <title>Pendências - ${clientName}</title>
               <style>
-                body { font-family: sans-serif; padding: 40px; color: black; background: white; max-width: 800px; margin: auto; }
-                .header { text-align: center; border-bottom: 2px solid black; padding-bottom: 20px; margin-bottom: 30px; }
-                .footer { border-top: 1px solid black; padding-top: 20px; margin-top: 30px; text-align: center; font-size: 12px; color: #666; }
-                .total-box { background: #f9f9f9; padding: 20px; border: 1px solid #ddd; margin-top: 30px; }
-                .total-row { font-weight: bold; font-size: 20px; display: flex; justify-content: space-between; }
+                body { font-family: sans-serif; padding: 32px; color: #111; background: #fff; max-width: 720px; margin: auto; }
+                .header { border-bottom: 2px solid #111; padding-bottom: 16px; margin-bottom: 24px; }
+                .total { background: #f8fafc; padding: 16px; border: 1px solid #e2e8f0; margin-top: 24px; font-weight: bold; font-size: 18px; display: flex; justify-content: space-between; }
               </style>
             </head>
             <body>
               <div class="header">
-                <h1 style="margin: 0; font-size: 24px;">MUNDO DAS BEBIDAS</h1>
-                <p style="margin: 5px 0;">RELATÓRIO DE PENDÊNCIAS DE CLIENTE</p>
-                <h2 style="margin: 15px 0 5px 0;">${clientName.toUpperCase()}</h2>
-                <p style="font-size: 12px;">Gerado em: ${new Date().toLocaleString('pt-BR')}</p>
+                <h1 style="margin:0;font-size:20px;">MUNDO DAS BEBIDAS</h1>
+                <p style="margin:4px 0;font-size:13px;color:#555;">Conferência de Pendências: ${clientName}</p>
+                <p style="margin:0;font-size:11px;color:#777;">Gerado em ${new Date().toLocaleString('pt-BR')}</p>
               </div>
-              
-              <div>${allItemsHtml}</div>
-              
-              <div class="total-box">
-                <div class="total-row">
-                  <span>TOTAL DEVIDO:</span>
-                  <span>R$ ${totalAll.toFixed(2)}</span>
-                </div>
-              </div>
-              
-              <div class="footer">
-                <p>Este documento serve como conferência de itens pendentes de pagamento.</p>
-                <p>Mundo das Bebidas - Qualidade e Confiança</p>
+              ${allItemsHtml}
+              <div class="total">
+                <span>TOTAL DEVIDO</span>
+                <span>R$ ${totalAll.toFixed(2)}</span>
               </div>
               <script>window.onload = () => { window.print(); }</script>
             </body>
@@ -87,14 +78,14 @@ export default function DebtReportButton({ clientId, clientName }: DebtReportBut
   };
 
   return (
-    <button 
+    <button
       onClick={handleGenerateReport}
       disabled={loading}
-      className="mt-2 flex items-center gap-1.5 px-3 py-1 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 transition-all group disabled:opacity-50"
-      title="Gerar Relatório de Itens"
+      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium transition-colors disabled:opacity-50"
+      title="Imprimir pendências"
     >
       {loading ? <Loader2 size={12} className="animate-spin" /> : <FileText size={12} />}
-      <span className="text-[10px] font-bold uppercase tracking-wider">Relatório</span>
+      <span>Recibo</span>
     </button>
   );
 }
